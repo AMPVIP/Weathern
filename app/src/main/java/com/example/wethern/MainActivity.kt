@@ -98,7 +98,12 @@ class MainActivity : AppCompatActivity() {
 
     }
 
-    private val httpClient = OkHttpClient()
+    private val httpClient = OkHttpClient.Builder()
+        .connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS) // Время на подключение (включая SSL)
+        .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)    // Время на чтение данных
+        .writeTimeout(30, java.util.concurrent.TimeUnit.SECONDS)   // Время на запись
+        .retryOnConnectionFailure(true)                            // Автоматический повтор при сбое
+        .build()
 
     private fun fetchMetar(icao: String) {
         Thread {
