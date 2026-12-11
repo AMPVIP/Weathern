@@ -105,6 +105,23 @@ class MainActivity : AppCompatActivity() {
         .retryOnConnectionFailure(true)                            // Автоматический повтор при сбое
         .build()
 
+    private fun getWindDirection(wdir: Int): String {
+        if (wdir == -1 || wdir == 0) return "Переменный"
+
+        // Определяем сектор (каждые 45 градусов)
+        val dirName = when {
+            wdir >= 338 || wdir < 23  -> "С"
+            wdir >= 23  && wdir < 68  -> "СВ"
+            wdir >= 68  && wdir < 113 -> "В"
+            wdir >= 113 && wdir < 158 -> "ЮВ"
+            wdir >= 158 && wdir < 203 -> "Ю"
+            wdir >= 203 && wdir < 248 -> "ЮЗ"
+            wdir >= 248 && wdir < 293 -> "З"
+            wdir >= 293 && wdir < 338 -> "СЗ"
+            else -> "С" // Страховка
+        }
+        return "$dirName($wdir°)" // Возвращаем, например: "В(90°)"
+    }
     private fun fetchMetar(icao: String) {
         Thread {
             try {
@@ -115,7 +132,7 @@ class MainActivity : AppCompatActivity() {
 
                 // Заголовок таблицы (ширина колонок подобрана под экран)
                 val sb = StringBuilder()
-                sb.append(String.format("%-6s %-5s %-7s %-9s %-10s %s\n", "Вр", "Т", "Давл", "Ветер", "Погода", "Облачность"))
+                sb.append(String.format("%-6s %-5s %-15s %-10s %s\n", "Вр", "Т", "Ветер", "Погода", "Облачность"))
                 sb.append("--------------------------------------------------\n")
 
                 if (!body.isNullOrBlank() && body != "null") {
@@ -152,14 +169,15 @@ class MainActivity : AppCompatActivity() {
                         // Температура
                         val temp = obj.optString("temp", "—") + "°"
 
-                        // Давление (мм рт. ст.)
-                        val altimGpa = obj.optDouble("altim", -1.0)
-                        val pressureStr = if (altimGpa > 0) String.format("%.0f", altimGpa * 0.75006) else "---"
-
                         // Ветер
                         val wdir = obj.optInt("wdir", -1)
                         val wspd = obj.optInt("wspd", -1)
-                        val windStr = if (wspd == -1) "---" else if (wdir == -1 || wdir == 0) "${wspd}м/с" else "${wdir}°/${wspd}м/с"
+                        val windStr = if (wspd == -1) {
+                            "---"
+                        } else {
+                            val dirStr = getWindDirection(wdir)
+                            "$dirStr/${wspd}м/с"
+                        }
 
                         // Погода
                         val wxString = obj.optString("wxString", "").trim()
@@ -199,8 +217,8 @@ class MainActivity : AppCompatActivity() {
                         }
 
                         // Сборка строки
-                        sb.append(String.format("%-6s %-5s %-7s %-9s %-10s %s\n",
-                            timeStr, temp, pressureStr, windStr, weatherStr, cloudStr))
+                        sb.append(String.format("%-6s %-5s %-15s %-10s %s\n",
+                            timeStr, temp, windStr, weatherStr, cloudStr))
                     }
                 } else {
                     sb.append("Нет данных за последние 3 часа\n")
