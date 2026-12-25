@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.View
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
@@ -32,7 +31,6 @@ class MainActivity : AppCompatActivity() {
 
         sharedPreferences = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         textViewMetar = findViewById(R.id.textViewMetar)
-        val webViewya: WebView = findViewById(R.id.webViewya)
         val webView: WebView = findViewById(R.id.webView)
 
         val spinner: Spinner = findViewById(R.id.spinner)
@@ -46,44 +44,27 @@ class MainActivity : AppCompatActivity() {
         spinner.setSelection(savedPosition)
 
         webView.settings.javaScriptEnabled = true
-        webViewya.settings.javaScriptEnabled = true
-
-
-        //webViewya.settings.userAgentString = "Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.9.0.4) Gecko/20100101 Firefox/4.0";
-        webViewya.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView?, url: String?) {
-                super.onPageFinished(view, url)
-                //val scriptp = "document.getElementsByClassName('ksb')[0].scrollIntoView();"
-                //webViewya.evaluateJavascript(scriptp, null)
-                webViewya.setInitialScale(85)
-                webViewya.scrollTo(0, 450)
-            }}
-
 
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 when (position) {
                     1 -> {
-                        webView.loadUrl("https://earth.nullschool.net/ru/#current/wind/surface/level/orthographic=-319.26,43.40,2923/loc=40.323,43.296")
-                        webViewya.loadUrl("https://www.google.com/search?q=354000+weather") //Sochi
+                        webView.loadUrl("https://www.windy.com/43.585/39.723?pressure,43.167,39.736,8") //Sochi
                         fetchMetar("URSS")
                         sharedPreferences.edit().putInt(KEY_SPINNER_POSITION, position).apply()
                     }
                     2 -> {
-                        webView.loadUrl("https://earth.nullschool.net/ru/#current/wind/surface/level/orthographic=-318.48,44.78,2537/loc=41.543,44.513")
-                        webViewya.loadUrl("https://www.google.com/search?q=355000+weather") //Stav
+                        webView.loadUrl("https://www.windy.com/45.043/41.969?pressure,44.777,42.054,8") //Stav
                         fetchMetar("URMT")
                         sharedPreferences.edit().putInt(KEY_SPINNER_POSITION, position).apply()
                     }
                     3 -> {
-                        webView.loadUrl("https://earth.nullschool.net/ru/#current/wind/surface/level/orthographic=-330.17,59.10,2042/loc=30.271,59.934")
-                        webViewya.loadUrl("https://www.google.com/search?q=187015+weather") //Piter
+                        webView.loadUrl("https://www.windy.com/59.939/30.316?pressure,59.775,30.249,9") //Piter
                         fetchMetar("ULLI")
                         sharedPreferences.edit().putInt(KEY_SPINNER_POSITION, position).apply()
                     }
                     else -> {
-                        webView.loadUrl("https://earth.nullschool.net/ru/#current/wind/surface/level/orthographic=-321.59,44.81,5146/loc=37.310,44.892")
-                        webViewya.loadUrl("https://www.google.com/search?q=353430+weather") //Anapa
+                        webView.loadUrl("https://www.windy.com/44.894/37.317?pressure,44.737,37.260,9") //Anapa
                         fetchMetar("URKA")
                         sharedPreferences.edit().putInt(KEY_SPINNER_POSITION, position).apply()
                     }

@@ -13,12 +13,6 @@
         android:orientation="vertical">
 
         <WebView
-            android:id="@+id/webViewya"
-            android:layout_width="match_parent"
-            android:layout_height="0px"
-            android:layout_weight="0.3" />
-
-        <WebView
             android:id="@+id/webView"
             android:layout_width="match_parent"
             android:layout_height="0dp"
